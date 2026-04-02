@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>ObraFácil — Orçamento de Pedreiro</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+
+  <!-- ===================== TELA DE LOGIN ===================== -->
+  <div id="tela-login" class="tela ativa">
+    <div class="login-wrap">
+      <div class="login-box">
+        <div class="login-logo">
+          <div class="login-ico">🏗️</div>
+          <h1>ObraFácil</h1>
+          <p>Orçamento profissional pra pedreiro</p>
+        </div>
+        <div class="campo">
+          <label>Usuário ou e-mail</label>
+          <input type="text" id="l-user" placeholder="seu nome ou email@..." autocomplete="username" />
+        </div>
+        <div class="campo">
+          <label>Senha</label>
+          <input type="password" id="l-senha" placeholder="••••••••" autocomplete="current-password" />
+        </div>
+        <div id="login-erro" class="alerta alerta-erro" style="display:none;">Preencha usuário e senha.</div>
+        <button class="btn btn-principal" onclick="fazerLogin()">Entrar</button>
+        <div class="separador">ou</div>
+        <button class="btn btn-outline" onclick="criarConta()">Criar conta grátis</button>
+        <p class="login-aviso">Seus dados ficam guardados com segurança.<br>Ninguém mais vê seus orçamentos.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== TELA INÍCIO ===================== -->
+  <div id="tela-inicio" class="tela">
+    <div class="app">
+      <div class="topo">
+        <h1>🏗️ ObraFácil</h1>
+        <p>Orçamento profissional em minutos</p>
+        <div class="topo-user">
+          <div class="avatar" id="av-inicial">JO</div>
+          <span id="nome-usuario">José Pedreiro</span>
+          <span class="badge-plano">Grátis</span>
+        </div>
+      </div>
+      <div class="secao">
+        <p class="titulo-secao">Que tipo de serviço você vai orçar?</p>
+        <div class="grade">
+          <div class="cartao-tipo" onclick="irParaOrcamento('completa')">
+            <span class="ico">🏠</span>
+            <h3>Obra do zero ao acabamento</h3>
+            <p>Construção completa, fundação até entrega</p>
+          </div>
+          <div class="cartao-tipo" onclick="irParaOrcamento('material-mao')">
+            <span class="ico">🧱</span>
+            <h3>Material + Mão de obra</h3>
+            <p>Você compra e instala tudo</p>
+            <span class="badge-ia">IA</span>
+          </div>
+          <div class="cartao-tipo" onclick="irParaOrcamento('acabamento')">
+            <span class="ico">🪣</span>
+            <h3>Só acabamento</h3>
+            <p>Piso, azulejo, pintura, gesso</p>
+          </div>
+          <div class="cartao-tipo" onclick="irParaOrcamento('reparo')">
+            <span class="ico">🔧</span>
+            <h3>Pequenos reparos</h3>
+            <p>Consertos e serviços rápidos</p>
+            <span class="badge-ia">IA</span>
+          </div>
+        </div>
+
+        <p class="titulo-secao" style="margin-top:1.5rem;">Meus últimos orçamentos</p>
+        <div id="lista-historico-inicio">
+          <div class="card-vazio">
+            <p>Nenhum orçamento ainda.<br>Crie o primeiro agora! 👆</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <nav class="nav-bottom">
+      <button class="nav-btn ativo" onclick="mostrarTela('inicio',this)"><span class="nav-ico">🏠</span>Início</button>
+      <button class="nav-btn" onclick="mostrarTela('fornecedores',this)"><span class="nav-ico">🏪</span>Fornecedores</button>
+      <button class="nav-btn" onclick="mostrarTela('historico',this)"><span class="nav-ico">📋</span>Histórico</button>
+      <button class="nav-btn" onclick="mostrarTela('tabela',this)"><span class="nav-ico">💰</span>Preços</button>
+      <button class="nav-btn" onclick="mostrarTela('config',this)"><span class="nav-ico">⚙️</span>Dados</button>
+    </nav>
+  </div>
+
+  <!-- ===================== TELA ORÇAMENTO ===================== -->
+  <div id="tela-orcamento" class="tela">
+    <div class="app">
+      <div class="topo topo-nav" onclick="mostrarTela('inicio')">
+        <span class="btn-voltar">←</span>
+        <div>
+          <h1 id="titulo-tipo-orc" style="font-size:18px;">Obra Completa</h1>
+          <p>Preencha os dados do serviço</p>
+        </div>
+      </div>
+      <div class="secao">
+        <div class="step-bar">
+          <div class="step" id="s1"></div>
+          <div class="step" id="s2"></div>
+          <div class="step" id="s3"></div>
+        </div>
+
+        <!-- ETAPA 1: CLIENTE -->
+        <div id="etapa-cliente">
+          <div class="formulario">
+            <h2>👤 Dados do Cliente</h2>
+            <div class="campo">
+              <label>Nome do cliente</label>
+              <input type="text" id="f-nome" placeholder="Ex: João da Silva" />
+            </div>
+            <div class="campo-2col">
+              <div class="campo">
+                <label>Telefone</label>
+                <input type="tel" id="f-tel" placeholder="(19) 99999-0000" />
+              </div>
+              <div class="campo">
+                <label>Data do orçamento</label>
+                <input type="date" id="f-data" />
+              </div>
+            </div>
+            <div class="campo">
+              <label>Endereço da obra</label>
+              <input type="text" id="f-end" placeholder="Rua, número, bairro" />
+            </div>
+            <div class="campo">
+              <label>Tipo de cliente 🤔</label>
+              <select id="f-tipo-cli">
+                <option value="normal">Normal — combinado é combinado</option>
+                <option value="exigente">Exigente — detalhar bem tudo</option>
+                <option value="difícil">Difícil — contrato bem fechado</option>
+              </select>
+            </div>
+            <button class="btn btn-principal" onclick="irEtapa2()">Próximo →</button>
+          </div>
+        </div>
+
+        <!-- ETAPA 2: SERVIÇOS -->
+        <div id="etapa-servico" style="display:none;">
+          <div class="formulario">
+            <h2 id="titulo-etapa2">🏠 Serviços da Obra</h2>
+            <p class="campo-hint">Selecione tudo que vai fazer:</p>
+            <div id="lista-servicos"></div>
+
+            <div class="campo" style="margin-top:.75rem;">
+              <label>Observações (opcional)</label>
+              <textarea id="f-obs" placeholder="Ex: cliente quer porcelanato importado, obra no 2º andar..."></textarea>
+            </div>
+
+            <div class="campo">
+              <label>Área total (m²)</label>
+              <input type="number" id="f-area" placeholder="Ex: 80" min="1" oninput="atualizarPreviewAjuste()" />
+            </div>
+
+            <div class="campo">
+              <label>Ajuste de preço <span style="font-weight:400;color:#999">(opcional)</span></label>
+              <div class="ajuste-wrap">
+                <button type="button" class="btn-ajuste btn-desc" onclick="mudarAjuste(-5)">−5%</button>
+                <button type="button" class="btn-ajuste btn-desc" onclick="mudarAjuste(-10)">−10%</button>
+                <button type="button" class="btn-ajuste btn-desc" onclick="mudarAjuste(-15)">−15%</button>
+                <button type="button" class="btn-ajuste btn-zero ativo" onclick="mudarAjuste(0)">0%</button>
+                <button type="button" class="btn-ajuste btn-acres" onclick="mudarAjuste(10)">+10%</button>
+                <button type="button" class="btn-ajuste btn-acres" onclick="mudarAjuste(20)">+20%</button>
+                <button type="button" class="btn-ajuste btn-acres" onclick="mudarAjuste(30)">+30%</button>
+              </div>
+              <div class="prazo-manual-wrap">
+                <span class="prazo-ou">ou digite:</span>
+                <input type="number" id="f-ajuste-manual" placeholder="Ex: -5 ou 25" min="-99" max="200"
+                  oninput="ajusteManual(this)" style="width:110px;" />
+                <span style="font-size:13px;color:#555;">%</span>
+              </div>
+              <div id="ajuste-preview" class="ajuste-preview" style="display:none;"></div>
+              <input type="hidden" id="f-valor-hora" value="0" />
+            </div>
+
+            <!-- PRAZO — bloco corrigido com opção manual -->
+            <div class="campo">
+              <label>Prazo de entrega</label>
+              <div class="prazo-opcoes">
+                <div class="prazo-grid" id="prazo-rapido">
+                  <button type="button" class="btn-prazo" onclick="selecionarPrazo(this,'7 dias')">7 dias</button>
+                  <button type="button" class="btn-prazo" onclick="selecionarPrazo(this,'15 dias')">15 dias</button>
+                  <button type="button" class="btn-prazo" onclick="selecionarPrazo(this,'30 dias')">30 dias</button>
+                  <button type="button" class="btn-prazo" onclick="selecionarPrazo(this,'45 dias')">45 dias</button>
+                  <button type="button" class="btn-prazo" onclick="selecionarPrazo(this,'60 dias')">60 dias</button>
+                  <button type="button" class="btn-prazo" onclick="selecionarPrazo(this,'90 dias')">90 dias</button>
+                  <button type="button" class="btn-prazo" onclick="selecionarPrazo(this,'4 meses')">4 meses</button>
+                  <button type="button" class="btn-prazo" onclick="selecionarPrazo(this,'6 meses')">6 meses</button>
+                </div>
+                <div class="prazo-manual-wrap">
+                  <span class="prazo-ou">ou digite:</span>
+                  <input type="text" id="f-prazo-manual" placeholder="Ex: 3 semanas, 5 dias úteis..." oninput="prazoManual(this)" />
+                </div>
+              </div>
+              <div id="prazo-selecionado" class="prazo-badge" style="display:none;"></div>
+            </div>
+
+            <div id="aviso-servico" class="alerta alerta-erro" style="display:none;">Selecione pelo menos um serviço!</div>
+            <button class="btn btn-principal" onclick="gerarOrcamento()">Gerar Orçamento 🔨</button>
+            <button class="btn btn-outline" style="margin-top:.5rem;" onclick="irEtapa1()">← Voltar</button>
+          </div>
+        </div>
+
+        <!-- ETAPA 3: RESULTADO -->
+        <div id="etapa-resultado" style="display:none;">
+          <div class="alerta alerta-verde">✅ Orçamento gerado com sucesso!</div>
+          <div id="resultado-final"></div>
+          <div class="acoes-resultado">
+            <button class="btn btn-amarelo" onclick="gerarPDF()">📄 Baixar PDF</button>
+            <button class="btn btn-outline" onclick="novoOrcamento()">🔄 Novo</button>
+          </div>
+          <button class="btn btn-outline" style="margin-top:.5rem;" onclick="pesquisarPrecos()">🤖 Pesquisar preços com IA</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== TELA TABELA DE PREÇOS ===================== -->
+  <div id="tela-tabela" class="tela">
+    <div class="app">
+      <div class="topo"><h1>💰 Minha Tabela de Preços</h1><p>Os valores que você cobra na sua região</p></div>
+      <div class="secao">
+        <div class="alerta alerta-info">
+          Coloque o que <strong>você cobra de verdade</strong> — não o que o mercado diz. Esses valores serão usados em todos os seus orçamentos.
+        </div>
+
+        <div id="tabela-grupos"></div>
+
+        <button class="btn btn-principal" onclick="salvarTabela()">💾 Salvar minha tabela</button>
+        <button class="btn btn-outline" style="margin-top:.5rem;" onclick="resetarTabela()">↺ Voltar para os valores padrão</button>
+        <div id="tabela-msg-salvo" class="alerta alerta-verde" style="display:none;margin-top:.75rem;">
+          ✅ Tabela salva! Os orçamentos vão usar seus valores agora.
+        </div>
+      </div>
+    </div>
+    <nav class="nav-bottom">
+      <button class="nav-btn" onclick="mostrarTela('inicio',this)"><span class="nav-ico">🏠</span>Início</button>
+      <button class="nav-btn" onclick="mostrarTela('fornecedores',this)"><span class="nav-ico">🏪</span>Fornecedores</button>
+      <button class="nav-btn" onclick="mostrarTela('historico',this)"><span class="nav-ico">📋</span>Histórico</button>
+      <button class="nav-btn ativo" onclick="mostrarTela('tabela',this)"><span class="nav-ico">💰</span>Preços</button>
+      <button class="nav-btn" onclick="mostrarTela('config',this)"><span class="nav-ico">⚙️</span>Dados</button>
+    </nav>
+  </div>
+
+  <!-- ===================== TELA FORNECEDORES ===================== -->
+  <div id="tela-fornecedores" class="tela">
+    <div class="app">
+      <div class="topo"><h1>🏪 Meus Fornecedores</h1><p>Lojas para pesquisar preço</p></div>
+      <div class="secao">
+        <div class="alerta alerta-info">A IA vai pesquisar o preço do material nessas lojas automaticamente quando você clicar em "Pesquisar preços".</div>
+        <div class="campo">
+          <label>Adicionar loja (nome)</label>
+          <div class="input-com-btn">
+            <input type="text" id="f-fornec" placeholder="Ex: Leroy Merlin, C&C, Construlider..." maxlength="40" />
+            <button class="btn btn-amarelo" style="width:auto;padding:10px 18px;" onclick="addFornecedor()">+</button>
+          </div>
+          <span class="campo-hint" id="cont-fornec">0 de 5 lojas adicionadas</span>
+        </div>
+        <div id="lista-fornecedores"></div>
+        <div class="alerta alerta-amarelo" style="margin-top:1rem;">
+          <strong>Dica:</strong> Coloque até 5 lojas. A IA compara os preços e mostra qual está mais barato!
+        </div>
+      </div>
+    </div>
+    <nav class="nav-bottom">
+      <button class="nav-btn" onclick="mostrarTela('inicio',this)"><span class="nav-ico">🏠</span>Início</button>
+      <button class="nav-btn ativo" onclick="mostrarTela('fornecedores',this)"><span class="nav-ico">🏪</span>Fornecedores</button>
+      <button class="nav-btn" onclick="mostrarTela('historico',this)"><span class="nav-ico">📋</span>Histórico</button>
+      <button class="nav-btn" onclick="mostrarTela('tabela',this)"><span class="nav-ico">💰</span>Preços</button>
+      <button class="nav-btn" onclick="mostrarTela('config',this)"><span class="nav-ico">⚙️</span>Dados</button>
+    </nav>
+  </div>
+
+  <!-- ===================== TELA HISTÓRICO ===================== -->
+  <div id="tela-historico" class="tela">
+    <div class="app">
+      <div class="topo"><h1>📋 Histórico</h1><p>Seus orçamentos anteriores</p></div>
+      <div class="secao" id="historico-lista">
+        <div class="card-vazio">Nenhum orçamento salvo ainda.</div>
+      </div>
+    </div>
+    <nav class="nav-bottom">
+      <button class="nav-btn" onclick="mostrarTela('inicio',this)"><span class="nav-ico">🏠</span>Início</button>
+      <button class="nav-btn" onclick="mostrarTela('fornecedores',this)"><span class="nav-ico">🏪</span>Fornecedores</button>
+      <button class="nav-btn ativo" onclick="mostrarTela('historico',this)"><span class="nav-ico">📋</span>Histórico</button>
+      <button class="nav-btn" onclick="mostrarTela('tabela',this)"><span class="nav-ico">💰</span>Preços</button>
+      <button class="nav-btn" onclick="mostrarTela('config',this)"><span class="nav-ico">⚙️</span>Dados</button>
+    </nav>
+  </div>
+
+  <!-- ===================== TELA CONFIG ===================== -->
+  <div id="tela-config" class="tela">
+    <div class="app">
+      <div class="topo"><h1>⚙️ Meus Dados</h1><p>Informações do pedreiro/empreiteiro</p></div>
+      <div class="secao">
+        <div class="formulario">
+          <h2>👷 Dados profissionais</h2>
+          <div class="campo">
+            <label>Seu nome completo</label>
+            <input type="text" id="c-nome" placeholder="José Pedreiro da Silva" />
+          </div>
+          <div class="campo-2col">
+            <div class="campo">
+              <label>Telefone / WhatsApp</label>
+              <input type="tel" id="c-tel" placeholder="(19) 99999-0000" />
+            </div>
+            <div class="campo">
+              <label>CPF ou CNPJ</label>
+              <input type="text" id="c-doc" placeholder="000.000.000-00" />
+            </div>
+          </div>
+          <div class="campo">
+            <label>Cidade / Estado</label>
+            <input type="text" id="c-cidade" placeholder="Ex: Mogi Guaçu - SP" />
+          </div>
+          <div class="campo">
+            <label>Especialidade</label>
+            <select id="c-espec">
+              <option>Pedreiro geral</option>
+              <option>Mestre de obras</option>
+              <option>Empreiteiro</option>
+              <option>Azulejista</option>
+              <option>Pintor</option>
+              <option>Eletricista</option>
+              <option>Encanador</option>
+            </select>
+          </div>
+          <div class="campo">
+            <label>Valor padrão da mão de obra (R$/m²)</label>
+            <input type="number" id="c-valor-padrao" placeholder="Ex: 85" min="1" />
+          </div>
+          <button class="btn btn-principal" onclick="salvarConfig()">💾 Salvar dados</button>
+        </div>
+        <button class="btn btn-outline" style="margin:1rem 0;" onclick="sair()">🚪 Sair da conta</button>
+      </div>
+    </div>
+    <nav class="nav-bottom">
+      <button class="nav-btn" onclick="mostrarTela('inicio',this)"><span class="nav-ico">🏠</span>Início</button>
+      <button class="nav-btn" onclick="mostrarTela('fornecedores',this)"><span class="nav-ico">🏪</span>Fornecedores</button>
+      <button class="nav-btn" onclick="mostrarTela('historico',this)"><span class="nav-ico">📋</span>Histórico</button>
+      <button class="nav-btn" onclick="mostrarTela('tabela',this)"><span class="nav-ico">💰</span>Preços</button>
+      <button class="nav-btn ativo" onclick="mostrarTela('config',this)"><span class="nav-ico">⚙️</span>Dados</button>
+    </nav>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
